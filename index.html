@@ -33,9 +33,10 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(460px,94vw);background
 #toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;z-index:9}#toast.on{opacity:1}
 </style></head><body><div id="root"></div><dialog id="dlg"></dialog><div id="toast"></div>
 <script>
-const API='https://script.google.com/macros/s/AKfycbwegVFTkH1UIzAZW-NBDreQOl3plL0hzXSOIieiMV52_aU8H-sYZxQShNrnM8vC244/exec',VER='3.0.0';
+const API='https://script.google.com/macros/s/AKfycbwegVFTkH1UIzAZW-NBDreQOl3plL0hzXSOIieiMV52_aU8H-sYZxQShNrnM8vC244/exec',VER='4.0.0';
 const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)):null};
+const NAT=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),LN=()=>Capacitor.Plugins.LocalNotifications,PAGES='https://guillermoconde.github.io/agenda-escolar/';
 const fe=(d,o)=>d.toLocaleDateString('es-CO',o),hoy=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let S={};try{S=JSON.parse(localStorage.getItem('ae')||'{}')}catch(e){}
 S.data=S.data||{};S.ver=S.ver||{};
@@ -61,7 +62,7 @@ async function sync(){
  try{const r=await api('sync',{versiones:S.ver}),ks=Object.keys(r.cambios);
   ks.forEach(k=>S.data[k]=r.cambios[k]);Object.keys(S.data).forEach(k=>{if(r.tablasVisibles.indexOf(k)<0)delete S.data[k]});
   S.ver={};Object.keys(S.data).forEach(k=>S.ver[k]=r.versiones[k]||'0');save();est(1);
-  if(ks.length){tema();logoCheck();render()}}
+  if(ks.length){tema();logoCheck();render()}if(ks.length||!alarmas.ok){alarmas.ok=1;alarmas()}}
  catch(e){est(0)}finally{busy=false;if(otra){otra=false;sync()}}}
 setInterval(()=>{if(!document.hidden)sync()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',sync);
@@ -75,7 +76,7 @@ async function logoCheck(){const id=(S.data.config||{}).LOGO_ID;if(!id){localSto
 function render(){
  const r=$('#root'),p=S.perfil;
  if(!S.token){r.innerHTML=`<div class=lg><div class=lgc><div class=logo>📅</div><h1>Agenda Escolar</h1><p>Ingrese su número de documento</p><input id=doc class=in inputmode=numeric autocomplete=off placeholder="Número de documento" onkeydown="if(event.key==='Enter')go(entrar)"><button class=b onclick="go(entrar)">Ingresar</button><div id=ops></div><small>Versión ${VER}</small></div></div>`;return}
- if(!S.welcomed){r.innerHTML=`<div class=lg><div class=lgc><div class=logo>👋</div><h1>¡Bienvenido(a), ${E(p.nombre)}!</h1><p><b>${E(p.institucion.nombre)}</b></p><small>${E(p.cargo)}<br>${E(p.correo)||'Sin correo'}<br>${E(p.telefono)||'Sin teléfono'}</small><button class=b onclick="S.welcomed=true;save();render()">Comenzar</button></div></div>`;return}
+ if(!S.welcomed){r.innerHTML=`<div class=lg><div class=lgc><div class=logo>👋</div><h1>¡Bienvenido(a), ${E(p.nombre)}!</h1><p><b>${E(p.institucion.nombre)}</b></p><small>${E(p.cargo)}<br>${E(p.correo)||'Sin correo'}<br>${E(p.telefono)||'Sin teléfono'}</small><button class=b onclick="comenzar()">Comenzar</button></div></div>`;return}
  const ms=mods();if(!ms.some(m=>m.Modulo===vista))vista=(ms[0]||{}).Modulo||'';
  if(!$('#main'))r.innerHTML=`<div id=app><header><img id=hl hidden alt=""><b id=hn></b><span id=est></span><span class=sp></span><button id=ins class=b2 style="color:#fff;border-color:#fff" hidden onclick="instalar&&instalar.prompt()">Instalar</button><button class=av id=av onclick="perfilUI()"></button></header><nav id=nav></nav><main id=main></main></div>`;
  $('#hn').textContent=(S.data.config||{}).NOMBRE_INSTITUCION||p.institucion.nombre;
@@ -106,15 +107,15 @@ function vEnl(){const G=[...(S.data.enlaces_grupos||[])].sort((a,b)=>(+a.Orden||
 /* ── sesión ── */
 async function entrar(cod){const doc=$('#doc').value.trim();if(!doc)return aviso('Escriba su número de documento.');
  const ua=navigator.userAgent,pl=/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'macOS':'Otro';
- const r=await api('login',{documento:doc,codigo:typeof cod==='string'?cod:'',dispositivo:pl+(matchMedia('(display-mode: standalone)').matches?' · app':' · navegador'),plataforma:pl});
+ const r=await api('login',{documento:doc,codigo:typeof cod==='string'?cod:'',dispositivo:pl+(NAT()?' · APK':matchMedia('(display-mode: standalone)').matches?' · app':' · navegador'),plataforma:pl});
  if(r.requiereInstitucion){$('#ops').innerHTML='<p>Seleccione su institución:</p>'+r.opciones.map(o=>`<button class=b2 style="margin:4px" onclick="go(()=>entrar('${E(o.codigo)}'))">${E(o.nombre)}</button>`).join('');return}
  S={token:r.token,perfil:r.perfil,data:{},ver:{},welcomed:false};save();await sync();render()}
-function perfilUI(){const p=S.perfil;$('#dlg').innerHTML=`<h3 style="margin-top:0">${E(p.nombre)}</h3><p>${E(p.cargo)} · ${E(p.rol)}<br>${E(p.correo)||'Sin correo'}<br>${E(p.telefono)||'Sin teléfono'}</p>${p.rol==='ADMIN'?'<small>Versión y creador: en Configuración → Acerca de</small>':''}<div class=ac style="justify-content:flex-end"><button class=b2 onclick="$('#dlg').close()">Cerrar</button><button class=b onclick="go(salir)">Cerrar sesión</button></div>`;$('#dlg').showModal()}
+function perfilUI(){const p=S.perfil;$('#dlg').innerHTML=`<h3 style="margin-top:0">${E(p.nombre)}</h3><p>${E(p.cargo)} · ${E(p.rol)}<br>${E(p.correo)||'Sin correo'}<br>${E(p.telefono)||'Sin teléfono'}</p>${p.rol==='ADMIN'?'<small>Versión y creador: en Configuración → Acerca de</small>':''}${alarmaUI()}<div class=ac style="justify-content:flex-end"><button class=b2 onclick="$('#dlg').close()">Cerrar</button><button class=b onclick="go(salir)">Cerrar sesión</button></div>`;$('#dlg').showModal()}
 async function salir(){try{await api('logout')}catch(e){}$('#dlg').close();cerrar()}
 /* ── archivos ── */
 const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 async function archivo(t,id){const d=await api('descargar',{tabla:t,id}),bin=atob(d.base64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return{u:URL.createObjectURL(new Blob([u],{type:d.mime})),n:d.nombre}}
-async function bajar(t,id){const a=await archivo(t,id),l=document.createElement('a');l.href=a.u;l.download=a.n;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(a.u),6e4)}
+async function bajar(t,id){if(NAT()){const d=await api('descargar',{tabla:t,id}),X=Capacitor.Plugins,r=await X.Filesystem.writeFile({path:d.nombre,data:d.base64,directory:'CACHE'});await X.Share.share({title:d.nombre,url:r.uri});return}const a=await archivo(t,id),l=document.createElement('a');l.href=a.u;l.download=a.n;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(a.u),6e4)}
 function lazy(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const im=e.target,id=im.dataset.id;if(IM[id]){im.src=IM[id];return}archivo('tablero',id).then(a=>{IM[id]=a.u;im.src=a.u}).catch(()=>{})}));document.querySelectorAll('img.lz').forEach(i=>io.observe(i))}
 /* ── formularios (crear / editar / eliminar) ── */
 const DOCF=[['Numero','Número'],['Titulo','Título *'],['Fecha','Fecha','date'],['Categoria','Categoría'],['Descripcion','Descripción','area']],PDF='.pdf,application/pdf';
@@ -172,8 +173,30 @@ async function revocar(d,r){if(!confirm('¿Cerrar la sesión de este dispositivo
 function cGen(){const o=(k,a)=>a.map(v=>`<option ${String(v)===cv(k)?'selected':''}>${v}</option>`).join('');
  return `<div class=card><label>Hora de la alarma del mismo día<input type=time id=g1 class=in value="${cv('ALARMA_HORA')||'06:00'}"></label><label>Días de anticipación de la primera alarma<select id=g2 class=in>${o('ALARMA_DIAS_ANTES',[1,2,3,7])}</select></label><label>Tamaño máximo de archivos (MB, hasta 15)<input type=number min=1 max=15 id=g3 class=in value="${cv('MAX_ARCHIVO_MB')||10}"></label><label>Respaldos que se conservan<input type=number min=1 max=30 id=g4 class=in value="${cv('RESPALDOS_CONSERVAR')||14}"></label><div class=ac style="margin-top:12px"><button class=b onclick="go(()=>cfgGuardar('config',{valores:{ALARMA_HORA:$('#g1').value,ALARMA_DIAS_ANTES:$('#g2').value,MAX_ARCHIVO_MB:$('#g3').value,RESPALDOS_CONSERVAR:$('#g4').value}}))">Guardar</button><button class=b2 onclick="go(async()=>{await api('respaldoAhora');aviso('Respaldo creado en Drive.')})">Respaldar ahora</button></div></div>`}
 const cAcerca=()=>`<div class=card><b>${E(S.perfil.app.nombre)}</b><br>Versión de la app: ${VER}<br>Versión del servidor: ${E(S.perfil.app.version)}<br>Institución: ${E(S.perfil.institucion.nombre)} (${E(S.perfil.institucion.codigo)})<br>Creador y soporte: ${E(S.perfil.app.creador)}</div>`;
+/* ── Alarmas del celular (solo en la app Android) ── */
+const hid=s=>{let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x%2000000000+1};
+const alarmaUI=()=>NAT()?'<hr><b>🔔 Alarmas</b><small>Aviso 1 día antes y el mismo día a la hora fijada por el colegio.</small><div class=ac><button class=b2 onclick="go(alarmasPermisos)">Activar permisos</button><button class=b2 onclick="go(alarmaPrueba)">Probar (1 min)</button></div><small>Para que suenen con el celular dormido: Ajustes → Aplicaciones → Agenda Escolar → Batería → Sin restricciones.</small>':'<hr><small>🔔 Las alarmas del celular funcionan en la app Android (APK).</small>';
+function comenzar(){S.welcomed=true;save();render();if(NAT())alarmasPermisos().catch(()=>{})}
+async function alarmasPermisos(){const L=LN(),r=await L.requestPermissions();let ex='granted';
+ try{await L.createChannel({id:'agenda',name:'Alarmas de la agenda',importance:5,visibility:1,vibration:true});ex=(await L.checkExactNotificationSetting()).exact_alarm}catch(e){}
+ aviso(r.display==='granted'?'Notificaciones activadas.':'Debe permitir las notificaciones en Ajustes del celular.');
+ if(ex==='denied'){aviso('Active "Alarmas y recordatorios" para Agenda Escolar.');try{await L.changeExactNotificationSetting()}catch(e){}}
+ await alarmas()}
+async function alarmaPrueba(){await alarmasPermisos();await LN().schedule({notifications:[{id:1,title:'🔔 Prueba de alarma',body:'Si ve este aviso, las alarmas funcionan.',schedule:{at:new Date(Date.now()+60000),allowWhileIdle:true},channelId:'agenda'}]});aviso('Alarma de prueba en 1 minuto. Bloquee el celular y espere.')}
+async function alarmas(){if(!NAT()||!S.token)return;
+ try{const L=LN(),ev=S.data.calendario||[],c=S.data.config||{},[hh,mm]=(c.ALARMA_HORA||'06:00').split(':').map(Number),dias=+c.ALARMA_DIAS_ANTES||1,now=Date.now(),lim=now+120*864e5,out=[];
+  ev.forEach(e=>{const i=P(e.Inicio);if(!i)return;const todo=e.TodoElDia==='SI',hr=todo?'Todo el día':e.Inicio.slice(11,16),d=n=>new Date(i.getFullYear(),i.getMonth(),i.getDate()-n,hh,mm).getTime(),
+   add=(k,at,body)=>{if(at>now&&at<lim)out.push({id:hid(e.Id+k),title:'📅 '+e.Titulo,body:body+' · '+hr+(e.Lugar?' · '+e.Lugar:''),schedule:{at:new Date(at),allowWhileIdle:true},channelId:'agenda'})};
+   add('a',d(dias),dias===1?'Mañana':'En '+dias+' días');if(todo||i.getTime()>d(0))add('b',d(0),'Hoy')});
+  out.sort((a,b)=>a.schedule.at-b.schedule.at);
+  const p=await L.getPending();if(p.notifications.length)await L.cancel({notifications:p.notifications});
+  if(out.length)await L.schedule({notifications:out.slice(0,150)});
+  if(S.vistos){const n=ev.filter(e=>S.vistos.indexOf(e.Id)<0&&e.Inicio.slice(0,10)>=hoy()).slice(0,3);
+   if(n.length)await L.schedule({notifications:n.map((e,k)=>({id:hid(e.Id+'n'),title:'Nueva actividad',body:e.Titulo+' · '+fe(P(e.Inicio),{day:'numeric',month:'long'}),schedule:{at:new Date(now+2000+k)},channelId:'agenda'}))})}
+  S.vistos=ev.map(e=>e.Id);save()}catch(e){}}
+async function actualizada(){try{const t=await(await fetch(PAGES+'index.html?'+Date.now())).text(),m=/VER='([\d.]+)'/.exec(t),nv=v=>v.split('.').reduce((a,x)=>a*1000+(+x),0);if(m&&nv(m[1])>nv(VER))aviso('Hay una versión nueva de la app. Pida el APK actualizado al administrador.')}catch(e){}}
 /* ── arranque ── */
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e;if($('#ins'))$('#ins').hidden=false});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-tema();render();sync();
+if('serviceWorker'in navigator&&!NAT())navigator.serviceWorker.register('sw.js').catch(()=>{});
+tema();render();sync();if(NAT()){actualizada();try{LN().addListener('localNotificationActionPerformed',()=>{if(S.token&&mods().some(m=>m.Modulo==='calendario'))ir('calendario')})}catch(e){}}
 </script></body></html>
