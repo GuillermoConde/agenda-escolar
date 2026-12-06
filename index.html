@@ -33,7 +33,7 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(460px,94vw);background
 #toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;z-index:9}#toast.on{opacity:1}
 </style></head><body><div id="root"></div><dialog id="dlg"></dialog><div id="toast"></div>
 <script>
-const API='https://script.google.com/macros/s/AKfycbwegVFTkH1UIzAZW-NBDreQOl3plL0hzXSOIieiMV52_aU8H-sYZxQShNrnM8vC244/exec',VER='4.0.0';
+const API='https://script.google.com/macros/s/AKfycbwegVFTkH1UIzAZW-NBDreQOl3plL0hzXSOIieiMV52_aU8H-sYZxQShNrnM8vC244/exec',VER='4.0.1';
 const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)):null};
 const NAT=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),LN=()=>Capacitor.Plugins.LocalNotifications,PAGES='https://guillermoconde.github.io/agenda-escolar/';
@@ -88,8 +88,8 @@ function render(){
  if(vista!==ult){ult=vista;const s=$('#sig');if(s)s.scrollIntoView();else mn.scrollTop=0}else mn.scrollTop=sc;lazy()}
 const ir=k=>{vista=k;render()};
 const hd=(t,x)=>`<div class=hd><h2>${E(t)}</h2><div>${x||''}</div></div>`;
-const nuevo=(t,m,l)=>can(m,'Crear')?`<button class=b onclick="form('${t}')">+ ${l||'Nuevo'}</button>`:'';
-const acc=(t,m,r)=>(can(m,'Editar')?`<button class=b2 onclick="form('${t}','${r.Id}')">Editar</button>`:'')+(can(m,'Eliminar')?`<button class=b2 onclick="go(()=>del('${t}','${r.Id}'))">Eliminar</button>`:'');
+const nuevo=(t,m,l)=>can(m,'Crear')?`<button class=b onclick="abrirForm('${t}')">+ ${l||'Nuevo'}</button>`:'';
+const acc=(t,m,r)=>(can(m,'Editar')?`<button class=b2 onclick="abrirForm('${t}','${r.Id}')">Editar</button>`:'')+(can(m,'Eliminar')?`<button class=b2 onclick="go(()=>del('${t}','${r.Id}'))">Eliminar</button>`:'');
 const dl=(t,r)=>r.ArchivoId&&can(t==='tablero'?'tablero':t,'Descargar')?`<button class=b onclick="go(()=>bajar('${t}','${r.Id}'))">Descargar</button>`:'';
 function filtrar(v){v=v.toLowerCase();document.querySelectorAll('.it').forEach(e=>e.hidden=!!v&&(e.dataset.s||'').indexOf(v)<0)}
 function vDocs(m){const L=[...(S.data[m]||[])].sort((a,b)=>(b.Fecha+b.Numero).localeCompare(a.Fecha+a.Numero));
@@ -103,7 +103,7 @@ function vCal(){const L=[...(S.data.calendario||[])].sort((a,b)=>a.Inicio.locale
   return s+`<div class="it ev${pas?' pas':''}"${sig?' id=sig':''}><div class=dia><b>${d.getDate()}</b><span>${fe(d,{weekday:'short'})}</span></div><div class=tx><b>${E(r.Titulo)}</b><small>${hr}${f&&r.Fin.slice(0,10)!==r.Inicio.slice(0,10)?' · hasta '+fe(f,{day:'numeric',month:'short'}):''}${r.Lugar?' · '+E(r.Lugar):''}</small>${r.Categoria?`<span class=chip>${E(r.Categoria)}</span>`:''}${r.Descripcion?`<p>${E(r.Descripcion)}</p>`:''}</div><div class=ac>${acc('calendario','calendario',r)}</div></div>`}).join('');
  return hd('Calendario',nuevo('calendario','calendario','Nueva actividad'))+(b||'<p class=v>No hay actividades programadas.</p>')}
 function vEnl(){const G=[...(S.data.enlaces_grupos||[])].sort((a,b)=>(+a.Orden||0)-(+b.Orden||0)||a.Nombre.localeCompare(b.Nombre)),L=S.data.enlaces||[],c=can('enlaces','Crear');
- return hd('Links y enlaces',c?'<button class=b2 onclick="form(\'enlaces_grupos\')">+ Grupo</button> <button class=b onclick="form(\'enlaces\')">+ Enlace</button>':'')+(G.length?G.map(g=>`<details class=card open><summary>${E(g.Nombre)}</summary>`+L.filter(l=>l.GrupoId===g.Id&&/^https?:\/\//i.test(l.Url)).sort((a,b)=>(+a.Orden||0)-(+b.Orden||0)).map(l=>`<div class=it><div class=tx><a href="${E(l.Url)}" target=_blank rel="noopener noreferrer"><b>${E(l.Titulo)}</b></a>${l.Descripcion?`<small>${E(l.Descripcion)}</small>`:''}</div><div class=ac>${acc('enlaces','enlaces',l)}</div></div>`).join('')+`<div class=ac>${acc('enlaces_grupos','enlaces',g)}</div></details>`).join(''):'<p class=v>No hay grupos de enlaces.</p>')}
+ return hd('Links y enlaces',c?'<button class=b2 onclick="abrirForm(\'enlaces_grupos\')">+ Grupo</button> <button class=b onclick="abrirForm(\'enlaces\')">+ Enlace</button>':'')+(G.length?G.map(g=>`<details class=card open><summary>${E(g.Nombre)}</summary>`+L.filter(l=>l.GrupoId===g.Id&&/^https?:\/\//i.test(l.Url)).sort((a,b)=>(+a.Orden||0)-(+b.Orden||0)).map(l=>`<div class=it><div class=tx><a href="${E(l.Url)}" target=_blank rel="noopener noreferrer"><b>${E(l.Titulo)}</b></a>${l.Descripcion?`<small>${E(l.Descripcion)}</small>`:''}</div><div class=ac>${acc('enlaces','enlaces',l)}</div></div>`).join('')+`<div class=ac>${acc('enlaces_grupos','enlaces',g)}</div></details>`).join(''):'<p class=v>No hay grupos de enlaces.</p>')}
 /* ── sesión ── */
 async function entrar(cod){const doc=$('#doc').value.trim();if(!doc)return aviso('Escriba su número de documento.');
  const ua=navigator.userAgent,pl=/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'macOS':'Otro';
@@ -125,7 +125,7 @@ const F={circulares:DOCF,normatividad:DOCF,resoluciones:DOCF,
  enlaces_grupos:[['Nombre','Nombre del grupo *'],['Orden','Orden (número)','number']],
  enlaces:[['GrupoId','Grupo','grupo'],['Titulo','Título *'],['Url','Enlace (https://…) *'],['Descripcion','Descripción'],['Orden','Orden (número)','number']]};
 const ARCH={circulares:PDF,normatividad:PDF,resoluciones:PDF,tablero:'.pdf,.jpg,.jpeg,.png,.gif,.webp'};
-function form(t,id){const reg=(S.data[t]||[]).find(x=>x.Id===id)||{};
+function abrirForm(t,id){const reg=(S.data[t]||[]).find(x=>x.Id===id)||{};
  const cs=F[t].map(([k,l,ty])=>{let v=reg[k]||'',h;
   if(ty==='area')h=`<textarea name=${k} rows=4 class=in>${E(v)}</textarea>`;
   else if(ty==='chk')return`<label class=ck><input type=checkbox name=${k} ${v==='SI'?'checked':''}> ${l}</label>`;
