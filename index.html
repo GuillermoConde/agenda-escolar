@@ -30,10 +30,23 @@ main{grid-area:m;overflow:auto;padding:14px}
 summary{font-weight:700;cursor:pointer;margin-bottom:6px}.v{color:var(--m);text-align:center;padding:30px}a{color:var(--s)}
 .lg{min-height:100dvh;display:grid;place-items:center;background:linear-gradient(160deg,var(--p),var(--s));padding:16px}.lgc{background:var(--c);border-radius:16px;padding:26px;width:min(420px,100%);text-align:center;display:grid;gap:12px}.logo{font-size:44px}.lgc h1{margin:0;font-size:24px}
 dialog{border:0;border-radius:14px;padding:18px;width:min(460px,94vw);background:var(--c);color:var(--t)}dialog::backdrop{background:#0008}label{display:block;margin:10px 0 2px;font-weight:600;font-size:13px}.ck{display:flex;gap:8px;align-items:center}
+.tb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.tt{font-weight:700;font-size:20px;background:none;border:0;color:var(--t);cursor:pointer;padding:4px 8px}
+.sg{display:inline-flex;border:1px solid var(--p);border-radius:8px;overflow:hidden}.sg button{border:0;background:none;color:var(--p);padding:7px 11px;font:inherit;font-weight:600}.sg .on{background:var(--p);color:#fff}
+.wd,.gm{display:grid;grid-template-columns:repeat(7,1fr)}.wd{font-size:11px;font-weight:700;color:var(--p);text-align:center;padding:6px 0;letter-spacing:.05em}
+.gm{border-top:1px solid var(--l);border-left:1px solid var(--l);background:var(--c)}
+.cd{min-height:98px;border-right:1px solid var(--l);border-bottom:1px solid var(--l);padding:4px;cursor:pointer;overflow:hidden;min-width:0}.cd.e{cursor:default;background:var(--bg)}.we{background:#fff6dd}.ev2{color:#1d2733}
+.n{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;font-size:12px;font-weight:700}.hy{border-radius:50%;box-shadow:0 0 0 2px var(--p)}.rj{color:#C62828}
+.fn{display:block;font-size:10px;color:#C62828;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct{display:block;font-size:11px;line-height:1.3;padding:1px 4px;margin-top:2px;background:#ffffffb0;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:none;gap:3px;margin-top:3px}.dots u{width:6px;height:6px;border-radius:50%;background:#1d2733;opacity:.65}.lm{display:none}.mt{color:var(--p);margin:16px 0 8px}
+.ev3{display:flex;gap:10px;margin-top:6px}.ev3>span{min-width:92px;color:var(--m);font-size:13px}
+.ya{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.ya .card{margin:0}.mh{cursor:pointer;color:var(--p)}.my{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px;text-align:center;font-size:11px}.my i{font-style:normal;padding:3px 0;border-radius:4px;cursor:pointer}.my .wi{font-weight:700;color:var(--m)}.my i[style]{color:#1d2733}.my i.rj{color:#C62828!important}
+@media(prefers-color-scheme:dark){.we{background:#2b2a1c}.rj{color:#ff7b7b}.fn{color:#ff7b7b}.ev2 .rj,.ev2 .fn{color:#C62828}}
+@media(max-width:639px){.cd{min-height:56px;padding:3px}.ct,.fn{display:none}.dots{display:flex}.lm{display:block}.tt{font-size:17px}}
 #toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;z-index:9}#toast.on{opacity:1}
 </style></head><body><div id="root"></div><dialog id="dlg"></dialog><div id="toast"></div>
 <script>
-const API='https://script.google.com/macros/s/AKfycbwegVFTkH1UIzAZW-NBDreQOl3plL0hzXSOIieiMV52_aU8H-sYZxQShNrnM8vC244/exec',VER='4.0.1';
+const API='https://script.google.com/macros/s/AKfycbwegVFTkH1UIzAZW-NBDreQOl3plL0hzXSOIieiMV52_aU8H-sYZxQShNrnM8vC244/exec',VER='5.0.0';
 const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)):null};
 const NAT=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),LN=()=>Capacitor.Plugins.LocalNotifications,PAGES='https://guillermoconde.github.io/agenda-escolar/';
@@ -96,12 +109,6 @@ function vDocs(m){const L=[...(S.data[m]||[])].sort((a,b)=>(b.Fecha+b.Numero).lo
  return hd(lab(m),nuevo(m,m))+`<input class=in style="margin-bottom:12px" placeholder="Buscar por título, número o categoría…" oninput="filtrar(this.value)">`+(L.length?L.map(r=>`<div class=it data-s="${E((r.Titulo+' '+r.Numero+' '+r.Categoria+' '+r.Descripcion).toLowerCase())}"><div class=tx><b>${E(r.Titulo)}</b><small>${[r.Numero&&'N.º '+E(r.Numero),E(r.Fecha),E(r.Categoria)].filter(Boolean).join(' · ')}</small>${r.Descripcion?`<p>${E(r.Descripcion)}</p>`:''}</div><div class=ac>${dl(m,r)}${acc(m,m,r)}</div></div>`).join(''):'<p class=v>Aún no hay documentos publicados.</p>')}
 function vTab(){const L=[...(S.data.tablero||[])].sort((a,b)=>(b.Fijado==='SI')-(a.Fijado==='SI')||b.Fecha.localeCompare(a.Fecha));
  return hd('Tablero',nuevo('tablero','tablero','Publicar'))+(L.length?'<div class=gr>'+L.map(r=>`<article class=card>${r.Fijado==='SI'?'<span class=chip>Fijado</span>':''}${r.Tipo==='IMAGEN'?`<img class=lz data-id="${r.Id}" alt="${E(r.Titulo)}">`:''}<h3>${E(r.Titulo)}</h3><small>${E(r.Fecha)}</small>${r.Contenido?`<p>${E(r.Contenido).replace(/\n/g,'<br>')}</p>`:''}<div class=ac>${dl('tablero',r)}${acc('tablero','tablero',r)}</div></article>`).join('')+'</div>':'<p class=v>No hay publicaciones todavía.</p>')}
-function vCal(){const L=[...(S.data.calendario||[])].sort((a,b)=>a.Inicio.localeCompare(b.Inicio)),h=hoy();let mes='',nx=false;
- const b=L.map(r=>{const d=P(r.Inicio);if(!d)return'';const m=fe(d,{month:'long',year:'numeric'});let s='';if(m!==mes){mes=m;s=`<h3 class=mes>${E(m)}</h3>`}
-  const pas=(r.Fin||r.Inicio).slice(0,10)<h,sig=!pas&&!nx;if(sig)nx=true;
-  const hr=r.TodoElDia==='SI'?'Todo el día':r.Inicio.slice(11,16)+(r.Fin&&r.Fin.length>10?' – '+r.Fin.slice(11,16):''),f=r.Fin?P(r.Fin):null;
-  return s+`<div class="it ev${pas?' pas':''}"${sig?' id=sig':''}><div class=dia><b>${d.getDate()}</b><span>${fe(d,{weekday:'short'})}</span></div><div class=tx><b>${E(r.Titulo)}</b><small>${hr}${f&&r.Fin.slice(0,10)!==r.Inicio.slice(0,10)?' · hasta '+fe(f,{day:'numeric',month:'short'}):''}${r.Lugar?' · '+E(r.Lugar):''}</small>${r.Categoria?`<span class=chip>${E(r.Categoria)}</span>`:''}${r.Descripcion?`<p>${E(r.Descripcion)}</p>`:''}</div><div class=ac>${acc('calendario','calendario',r)}</div></div>`}).join('');
- return hd('Calendario',nuevo('calendario','calendario','Nueva actividad'))+(b||'<p class=v>No hay actividades programadas.</p>')}
 function vEnl(){const G=[...(S.data.enlaces_grupos||[])].sort((a,b)=>(+a.Orden||0)-(+b.Orden||0)||a.Nombre.localeCompare(b.Nombre)),L=S.data.enlaces||[],c=can('enlaces','Crear');
  return hd('Links y enlaces',c?'<button class=b2 onclick="abrirForm(\'enlaces_grupos\')">+ Grupo</button> <button class=b onclick="abrirForm(\'enlaces\')">+ Enlace</button>':'')+(G.length?G.map(g=>`<details class=card open><summary>${E(g.Nombre)}</summary>`+L.filter(l=>l.GrupoId===g.Id&&/^https?:\/\//i.test(l.Url)).sort((a,b)=>(+a.Orden||0)-(+b.Orden||0)).map(l=>`<div class=it><div class=tx><a href="${E(l.Url)}" target=_blank rel="noopener noreferrer"><b>${E(l.Titulo)}</b></a>${l.Descripcion?`<small>${E(l.Descripcion)}</small>`:''}</div><div class=ac>${acc('enlaces','enlaces',l)}</div></div>`).join('')+`<div class=ac>${acc('enlaces_grupos','enlaces',g)}</div></details>`).join(''):'<p class=v>No hay grupos de enlaces.</p>')}
 /* ── sesión ── */
@@ -110,7 +117,7 @@ async function entrar(cod){const doc=$('#doc').value.trim();if(!doc)return aviso
  const r=await api('login',{documento:doc,codigo:typeof cod==='string'?cod:'',dispositivo:pl+(NAT()?' · APK':matchMedia('(display-mode: standalone)').matches?' · app':' · navegador'),plataforma:pl});
  if(r.requiereInstitucion){$('#ops').innerHTML='<p>Seleccione su institución:</p>'+r.opciones.map(o=>`<button class=b2 style="margin:4px" onclick="go(()=>entrar('${E(o.codigo)}'))">${E(o.nombre)}</button>`).join('');return}
  S={token:r.token,perfil:r.perfil,data:{},ver:{},welcomed:false};save();await sync();render()}
-function perfilUI(){const p=S.perfil;$('#dlg').innerHTML=`<h3 style="margin-top:0">${E(p.nombre)}</h3><p>${E(p.cargo)} · ${E(p.rol)}<br>${E(p.correo)||'Sin correo'}<br>${E(p.telefono)||'Sin teléfono'}</p>${p.rol==='ADMIN'?'<small>Versión y creador: en Configuración → Acerca de</small>':''}${alarmaUI()}<div class=ac style="justify-content:flex-end"><button class=b2 onclick="$('#dlg').close()">Cerrar</button><button class=b onclick="go(salir)">Cerrar sesión</button></div>`;$('#dlg').showModal()}
+function perfilUI(){const p=S.perfil;$('#dlg').innerHTML=`<h3 style="margin-top:0">${E(p.nombre)}</h3><p>${E(p.cargo)} · ${E(p.rol)}<br>${E(p.correo)||'Sin correo'}<br>${E(p.telefono)||'Sin teléfono'}</p>${p.rol==='ADMIN'?'<small>Versión y creador: en Configuración → Acerca de</small>':''}${alarmaUI()}<div class=ac style="justify-content:flex-end"><button class=b2 onclick="$('#dlg').close()">Cerrar</button><button class=b onclick="go(salir)">Cerrar sesión</button></div>`;abrirDlg()}
 async function salir(){try{await api('logout')}catch(e){}$('#dlg').close();cerrar()}
 /* ── archivos ── */
 const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
@@ -125,7 +132,7 @@ const F={circulares:DOCF,normatividad:DOCF,resoluciones:DOCF,
  enlaces_grupos:[['Nombre','Nombre del grupo *'],['Orden','Orden (número)','number']],
  enlaces:[['GrupoId','Grupo','grupo'],['Titulo','Título *'],['Url','Enlace (https://…) *'],['Descripcion','Descripción'],['Orden','Orden (número)','number']]};
 const ARCH={circulares:PDF,normatividad:PDF,resoluciones:PDF,tablero:'.pdf,.jpg,.jpeg,.png,.gif,.webp'};
-function abrirForm(t,id){const reg=(S.data[t]||[]).find(x=>x.Id===id)||{};
+function abrirForm(t,id,pre){const reg=(S.data[t]||[]).find(x=>x.Id===id)||pre||{};
  const cs=F[t].map(([k,l,ty])=>{let v=reg[k]||'',h;
   if(ty==='area')h=`<textarea name=${k} rows=4 class=in>${E(v)}</textarea>`;
   else if(ty==='chk')return`<label class=ck><input type=checkbox name=${k} ${v==='SI'?'checked':''}> ${l}</label>`;
@@ -134,14 +141,15 @@ function abrirForm(t,id){const reg=(S.data[t]||[]).find(x=>x.Id===id)||{};
   else{if(ty==='datetime-local')v=v?(v.length===10?v+'T00:00':v.slice(0,16)):'';h=`<input name=${k} type=${ty||'text'} value="${E(v)}" class=in>`}
   return`<label>${l}${h}</label>`}).join('');
  $('#dlg').innerHTML=`<form id=fm><h3 style="margin-top:0">${id?'Editar':'Nuevo'} · ${E(lab(t==='enlaces_grupos'?'enlaces':t))}</h3>${cs}${ARCH[t]?`<label>Archivo${reg.ArchivoNombre?' (actual: '+E(reg.ArchivoNombre)+')':''}<input type=file name=_f accept="${ARCH[t]}" class=in></label>`:''}<div class=ac style="justify-content:flex-end;margin-top:14px"><button type=button class=b2 onclick="$('#dlg').close()">Cancelar</button><button class=b>Guardar</button></div></form>`;
- $('#fm').onsubmit=e=>{e.preventDefault();go(()=>guardarForm(t,id))};$('#dlg').showModal()}
+ $('#fm').onsubmit=e=>{e.preventDefault();go(()=>guardarForm(t,id))};abrirDlg()}
 async function guardarForm(t,id){const fm=$('#fm'),reg={Id:id},b=fm.querySelector('.b');
  F[t].forEach(([k,,ty])=>{const el=fm.elements[k];reg[k]=ty==='chk'?(el.checked?'SI':'NO'):el.value});
  if(t==='calendario'&&reg.TodoElDia==='SI'){reg.Inicio=reg.Inicio.slice(0,10);reg.Fin=reg.Fin.slice(0,10)}
  const f=fm.elements._f&&fm.elements._f.files[0];let arch;
  if(f){const mx=+((S.data.config||{}).MAX_ARCHIVO_MB||10);if(f.size>mx*1048576)throw new Error('El archivo supera el límite de '+mx+' MB.');arch={nombre:f.name,base64:await b64(f)}}
  b.disabled=true;try{await api('guardar',{tabla:t,registro:reg,archivo:arch});$('#dlg').close();aviso('Guardado.');await sync()}finally{b.disabled=false}}
-async function del(t,id){if(!confirm('¿Eliminar definitivamente este elemento?'))return;await api('eliminar',{tabla:t,id});aviso('Eliminado.');await sync()}
+async function del(t,id){if(!confirm('¿Eliminar definitivamente este elemento?'))return false;await api('eliminar',{tabla:t,id});aviso('Eliminado.');await sync();return true}
+function abrirDlg(){const d=$('#dlg');if(!d.open)d.showModal()}
 /* ── Configuración (solo administrador) ── */
 let ct='Apariencia',DV=null;
 const CT=['Apariencia','Módulos','Permisos','Usuarios','Dispositivos','General','Acerca de'],PM=['Ver','Crear','Editar','Eliminar','Descargar'],cv=k=>(S.data.config||{})[k]||'';
@@ -161,8 +169,8 @@ function cUsu(){const L=[...(S.data.usuarios||[])].sort((a,b)=>a.NombreCompleto.
  return `<div class=hd><input class=in style="max-width:320px" placeholder="Buscar usuario…" oninput="filtrar(this.value)"><div><button class=b2 onclick="impU()">Importar</button> <button class=b onclick="formU()">+ Usuario</button></div></div><small style="margin-bottom:8px">${L.length} usuarios</small>`+L.map(u=>`<div class=it data-s="${E((u.NombreCompleto+' '+u.Documento+' '+u.Correo).toLowerCase())}"><div class=tx><b>${E(u.NombreCompleto)}</b><small>${E(u.Documento)} · ${E(u.Rol)} · ${u.Estado==='ACTIVO'?'Activo':'Inactivo'}</small></div><div class=ac><button class=b2 onclick="formU('${E(u.Documento)}')">Editar</button><button class=b2 onclick="go(()=>delU('${E(u.Documento)}'))">Eliminar</button></div></div>`).join('')}
 function formU(doc){const u=(S.data.usuarios||[]).find(x=>x.Documento===doc)||{},i=(k,l,t)=>`<label>${l}<input name=${k} class=in value="${E(u[k]||'')}" ${t||''}></label>`;
  $('#dlg').innerHTML=`<form id=fm><h3 style="margin-top:0">${doc?'Editar':'Nuevo'} usuario</h3>${i('Documento','Documento *',doc?'readonly':'')}${i('NombreCompleto','Nombre completo *')}${i('Correo','Correo')}${i('Telefono','Teléfono')}${i('Cargo','Cargo')}<label>Nivel de acceso<select name=Rol class=in>${(S.data.roles||[]).map(r=>`<option value="${r.Rol}" ${r.Rol===(u.Rol||'USUARIO')?'selected':''}>${E(r.Descripcion)}</option>`).join('')}</select></label><label>Estado<select name=Estado class=in><option ${u.Estado!=='INACTIVO'?'selected':''}>ACTIVO</option><option ${u.Estado==='INACTIVO'?'selected':''}>INACTIVO</option></select></label><div class=ac style="justify-content:flex-end;margin-top:14px"><button type=button class=b2 onclick="$('#dlg').close()">Cancelar</button><button class=b>Guardar</button></div></form>`;
- $('#fm').onsubmit=e=>{e.preventDefault();go(async()=>{const o={};[...$('#fm').elements].forEach(x=>{if(x.name)o[x.name]=x.value});await api('usuarioGuardar',o);$('#dlg').close();aviso('Usuario guardado.');await sync()})};$('#dlg').showModal()}
-function impU(){$('#dlg').innerHTML=`<h3 style="margin-top:0">Importar usuarios</h3><p>Copie desde Excel o Google Sheets las columnas <b>Documento, Nombre completo, Correo, Teléfono, Cargo, Nivel</b> (sin encabezados; nivel: ADMIN, COORDINADOR o USUARIO) y péguelas aquí.</p><textarea id=iu rows=8 class=in></textarea><div class=ac style="justify-content:flex-end;margin-top:12px"><button class=b2 onclick="$('#dlg').close()">Cancelar</button><button class=b onclick="go(subirU)">Importar</button></div>`;$('#dlg').showModal()}
+ $('#fm').onsubmit=e=>{e.preventDefault();go(async()=>{const o={};[...$('#fm').elements].forEach(x=>{if(x.name)o[x.name]=x.value});await api('usuarioGuardar',o);$('#dlg').close();aviso('Usuario guardado.');await sync()})};abrirDlg()}
+function impU(){$('#dlg').innerHTML=`<h3 style="margin-top:0">Importar usuarios</h3><p>Copie desde Excel o Google Sheets las columnas <b>Documento, Nombre completo, Correo, Teléfono, Cargo, Nivel</b> (sin encabezados; nivel: ADMIN, COORDINADOR o USUARIO) y péguelas aquí.</p><textarea id=iu rows=8 class=in></textarea><div class=ac style="justify-content:flex-end;margin-top:12px"><button class=b2 onclick="$('#dlg').close()">Cancelar</button><button class=b onclick="go(subirU)">Importar</button></div>`;abrirDlg()}
 async function subirU(){const filas=$('#iu').value.split('\n').map(l=>l.split(/\t|;/).map(x=>x.trim())).filter(c=>c[0]).map(c=>({Documento:c[0],NombreCompleto:c[1],Correo:c[2],Telefono:c[3],Cargo:c[4],Rol:c[5]||'USUARIO'}));
  if(!filas.length)throw new Error('No hay filas para importar.');const r=await api('usuariosImportar',{filas});$('#dlg').close();aviso(r.importados+' importados'+(r.errores.length?'. Con error: fila '+r.errores.map(e=>e.fila).join(', '):'.'));await sync()}
 async function delU(d){if(!confirm('¿Eliminar este usuario y cerrar sus sesiones?'))return;await api('usuarioEliminar',{documento:d});aviso('Usuario eliminado.');await sync()}
@@ -195,6 +203,47 @@ async function alarmas(){if(!NAT()||!S.token)return;
    if(n.length)await L.schedule({notifications:n.map((e,k)=>({id:hid(e.Id+'n'),title:'Nueva actividad',body:e.Titulo+' · '+fe(P(e.Inicio),{day:'numeric',month:'long'}),schedule:{at:new Date(now+2000+k)},channelId:'agenda'}))})}
   S.vistos=ev.map(e=>e.Id);save()}catch(e){}}
 async function actualizada(){try{const t=await(await fetch(PAGES+'index.html?'+Date.now())).text(),m=/VER='([\d.]+)'/.exec(t),nv=v=>v.split('.').reduce((a,x)=>a*1000+(+x),0);if(m&&nv(m[1])>nv(VER))aviso('Hay una versión nueva de la app. Pida el APK actualizado al administrador.')}catch(e){}}
+/* ── Calendario v5: mes / semana / año, festivos de Colombia, 30 colores ── */
+const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],DS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],DL=['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'];
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),sumar=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const PAL=Array.from({length:30},(_,i)=>`hsl(${Math.round(25+(i*137.508)%265)},${[62,75,50][i%3]}%,${[84,79,88][i%3]}%)`),colDia=ds=>PAL[(+ds.slice(8)-1)%30];
+function pascua(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),t=h+l-7*m+114;return new Date(y,Math.floor(t/31)-1,t%31+1)}
+const lunes=d=>sumar(d,(8-d.getDay())%7),_F={};
+function festivos(y){if(_F[y])return _F[y];const o={},p=pascua(y),add=(d,n)=>{o[ymd(d)]=n};
+ [[1,1,'Año Nuevo'],[5,1,'Día del Trabajo'],[7,20,'Independencia de Colombia'],[8,7,'Batalla de Boyacá'],[12,8,'Inmaculada Concepción'],[12,25,'Navidad']].forEach(([m,d,n])=>add(new Date(y,m-1,d),n));
+ [[1,6,'Reyes Magos'],[3,19,'San José'],[6,29,'San Pedro y San Pablo'],[8,15,'Asunción de la Virgen'],[10,12,'Día de la Raza'],[11,1,'Todos los Santos'],[11,11,'Independencia de Cartagena']].concat(y>=2027?[[7,9,'Virgen de Chiquinquirá']]:[]).forEach(([m,d,n])=>add(lunes(new Date(y,m-1,d)),n));
+ add(sumar(p,-3),'Jueves Santo');add(sumar(p,-2),'Viernes Santo');add(sumar(p,43),'Ascensión del Señor');add(sumar(p,64),'Corpus Christi');add(sumar(p,71),'Sagrado Corazón');return _F[y]=o}
+let cal={v:'mes',d:new Date()},IX={};
+function calIdx(){IX={};(S.data.calendario||[]).forEach(r=>{const a=P(r.Inicio);if(!a)return;let b=r.Fin?P(r.Fin):a;if(!b||b<a)b=a;for(let d=new Date(a.getFullYear(),a.getMonth(),a.getDate()),n=0;d<=b&&n<62;d=sumar(d,1),n++)(IX[ymd(d)]=IX[ymd(d)]||[]).push(r)});
+ const k=r=>r.TodoElDia==='SI'?'':r.Inicio.slice(11);Object.values(IX).forEach(l=>l.sort((x,y)=>k(x).localeCompare(k(y))))}
+const hrE=r=>r.TodoElDia==='SI'?'Todo el día':r.Inicio.slice(11,16)+(r.Fin&&r.Fin.length>10?' – '+r.Fin.slice(11,16):'');
+function vCal(){calIdx();const v=cal.v,d=cal.d,y=d.getFullYear(),c3=x=>MES[x.getMonth()].slice(0,3).toLowerCase();let tit,body;
+ if(v==='mes'){tit=MES[d.getMonth()]+' '+y;body=cMes(y,d.getMonth())}
+ else if(v==='semana'){const a=sumar(d,-((d.getDay()+6)%7)),b=sumar(a,6);tit=a.getDate()+' '+c3(a)+' – '+b.getDate()+' '+c3(b)+' '+b.getFullYear();body=cSem(a)}
+ else{tit=String(y);body=cAnio(y)}
+ return `<div class=calw><div class=tb><button class=b2 onclick="cnav(-1)">‹</button><button class=tt onclick="irMes()">${tit} ▾</button><button class=b2 onclick="cnav(1)">›</button><button class=b2 onclick="cal.d=new Date();render()">Hoy</button><span class=sp></span><span class=sg>${[['semana','Semana'],['mes','Mes'],['anio','Año']].map(([k,l])=>`<button class="${k===v?'on':''}" onclick="cvista('${k}')">${l}</button>`).join('')}</span>${can('calendario','Crear')?`<button class=b onclick="abrirForm('calendario',null,{Inicio:ymd(cal.d)+'T08:00'})">+ Nueva</button>`:''}</div>${body}</div>`}
+function cMes(y,m){const f=festivos(y),dim=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,n=Math.ceil((off+dim)/7)*7,hy=ymd(new Date());let g='',lm='';
+ for(let i=0;i<n;i++){const dn=i-off+1;if(dn<1||dn>dim){g+='<div class="cd e"></div>';continue}
+  const ds=ymd(new Date(y,m,dn)),ev=IX[ds]||[],fs=f[ds];
+  g+=`<div class="cd${ev.length?' ev2':i%7>4?' we':''}"${ev.length?` style="background:${colDia(ds)}"`:''} onclick="diaDlg('${ds}')"><b class="n${fs?' rj':''}${ds===hy?' hy':''}">${dn}</b>${fs?`<span class=fn>${E(fs)}</span>`:''}${ev.slice(0,3).map(r=>`<span class=ct>${E(r.Titulo)}</span>`).join('')}${ev.length>3?`<span class=ct>+${ev.length-3} más</span>`:''}${ev.length?`<span class=dots>${'<u></u>'.repeat(Math.min(ev.length,4))}</span>`:''}</div>`;
+  if(ev.length)lm+=`<div class=it onclick="diaDlg('${ds}')" style="border-left:6px solid ${colDia(ds)}"><div class=dia><b class="${fs?'rj':''}">${dn}</b><span>${DL[i%7]}</span></div><div class=tx>${ev.map(r=>`<div><b>${E(r.Titulo)}</b> <small style="display:inline">${hrE(r)}</small></div>`).join('')}</div></div>`}
+ return `<div class=wd>${DL.map(x=>`<span>${x}</span>`).join('')}</div><div class=gm>${g}</div><div class=lm><h3 class=mt>Actividades de ${MES[m].toLowerCase()}</h3>${lm||'<p class=v>Sin actividades este mes.</p>'}</div>`}
+function cSem(a){const hy=ymd(new Date());let s='';
+ for(let i=0;i<7;i++){const d=sumar(a,i),ds=ymd(d),ev=IX[ds]||[],fs=festivos(d.getFullYear())[ds];
+  s+=`<div class=card style="border-left:6px solid ${ev.length?colDia(ds):'var(--l)'}"><div class=hd style="margin:0 0 6px"><b class="${fs?'rj':''}${ds===hy?' hy':''}" style="font-size:16px;padding:0 6px">${DS[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()].toLowerCase()}</b><button class=b2 onclick="diaDlg('${ds}')">Abrir</button></div>${fs?`<small class=rj>Festivo · ${E(fs)}</small>`:''}${ev.length?ev.map(r=>`<div class=ev3><span>${hrE(r)}</span><div><b>${E(r.Titulo)}</b>${r.Lugar?`<small>${E(r.Lugar)}</small>`:''}</div></div>`).join(''):'<small>Sin actividades</small>'}</div>`}
+ return s}
+function cAnio(y){const f=festivos(y),hy=ymd(new Date());let s='';
+ for(let m=0;m<12;m++){const dim=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7;let c='LMMJVSD'.split('').map(x=>`<span class=wi>${x}</span>`).join('')+'<i></i>'.repeat(off);
+  for(let d=1;d<=dim;d++){const ds=ymd(new Date(y,m,d));c+=`<i class="${f[ds]?'rj':''}${ds===hy?' hy':''}"${IX[ds]?` style="background:${colDia(ds)}"`:''} onclick="diaDlg('${ds}')">${d}</i>`}
+  s+=`<div class=card><b class=mh onclick="cal.v='mes';cal.d=new Date(${y},${m},1);render()">${MES[m]}</b><div class=my>${c}</div></div>`}
+ return `<div class=ya>${s}</div>`}
+function cnav(n){const d=cal.d;cal.d=cal.v==='mes'?new Date(d.getFullYear(),d.getMonth()+n,1):cal.v==='semana'?sumar(d,7*n):new Date(d.getFullYear()+n,d.getMonth(),1);render()}
+const cvista=v=>{cal.v=v;render()};
+function irMes(){let y=cal.d.getFullYear();const p=()=>{$('#dlg').innerHTML=`<div class=hd><button class=b2 onclick="yy(-1)">‹</button><b style="font-size:18px">${y}</b><button class=b2 onclick="yy(1)">›</button></div><div class=gr style="grid-template-columns:repeat(3,1fr)">${MES.map((n,i)=>`<button class=b2 onclick="cal.d=new Date(${y},${i},1);cal.v=cal.v==='anio'?'mes':cal.v;$('#dlg').close();render()">${n.slice(0,3)}</button>`).join('')}</div>`};window.yy=n=>{y+=n;p()};p();abrirDlg()}
+function diaDlg(ds){const d=P(ds),fs=festivos(d.getFullYear())[ds],ev=IX[ds]||[],ed=can('calendario','Editar'),el=can('calendario','Eliminar');
+ $('#dlg').innerHTML=`<h3 style="margin:0 0 2px">${DS[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()].toLowerCase()} de ${d.getFullYear()}</h3>${fs?`<small class=rj style="margin-bottom:8px">Festivo · ${E(fs)}</small>`:''}${ev.length?ev.map(r=>`<div class=card style="border-left:6px solid ${colDia(ds)};margin:10px 0"><b>${E(r.Titulo)}</b><small>${hrE(r)}${r.Lugar?' · '+E(r.Lugar):''}${r.Fin&&r.Fin.slice(0,10)!==r.Inicio.slice(0,10)?' · del '+r.Inicio.slice(0,10)+' al '+r.Fin.slice(0,10):''}</small>${r.Categoria?`<span class=chip>${E(r.Categoria)}</span>`:''}${r.Descripcion?`<p style="margin:6px 0 0">${E(r.Descripcion)}</p>`:''}${ed||el?`<div class=ac>${ed?`<button class=b2 onclick="abrirForm('calendario','${r.Id}')">Editar</button>`:''}${el?`<button class=b2 onclick="go(async()=>{if(await del('calendario','${r.Id}'))$('#dlg').close()})">Eliminar</button>`:''}</div>`:''}</div>`).join(''):'<p class=v style="padding:18px">Sin actividades programadas.</p>'}<div class=ac style="justify-content:flex-end;margin-top:10px"><button class=b2 onclick="$('#dlg').close()">Cerrar</button>${can('calendario','Crear')?`<button class=b onclick="abrirForm('calendario',null,{Inicio:'${ds}T08:00'})">+ Agregar actividad</button>`:''}</div>`;abrirDlg()}
+let tx=null;document.addEventListener('touchstart',e=>{tx=e.target.closest&&e.target.closest('.calw')?e.touches[0].clientX:null},{passive:true});
+document.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>70)cnav(dx<0?1:-1)},{passive:true});
 /* ── arranque ── */
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e;if($('#ins'))$('#ins').hidden=false});
 if('serviceWorker'in navigator&&!NAT())navigator.serviceWorker.register('sw.js').catch(()=>{});
